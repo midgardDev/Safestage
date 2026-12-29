@@ -1,14 +1,50 @@
 import { getMetricSummary } from '@/lib/dashboard/queries'
-import MetricCards from '@/components/dashboard/MetricCards'
 import { getLeaderboard } from '@/lib/dashboard/leaderboard'
-import Leaderboard from '@/components/dashboard/LeaderBoard'
 import { getSpeedingSeries } from '@/lib/dashboard/speeding'
+import MetricCards from '@/components/dashboard/MetricCards'
+import Leaderboard from '@/components/dashboard/Leaderboard'
 import SpeedingChart from '@/components/dashboard/SpeedingChart'
+import DashboardTabs from '@/components/dashboard/DashboardTabs'
 
 export default async function DashboardPage() {
-  const m = await getMetricSummary()
-  const leaderboard = await getLeaderboard()
-  const { bars, zones } = await getSpeedingSeries()
+  const [m, leaderboard, { bars, zones }] = await Promise.all([
+    getMetricSummary(),
+    getLeaderboard(),
+    getSpeedingSeries(),
+  ])
+
+  const overview = (
+    <div className="space-y-6">
+      <MetricCards
+        totalTrips={m.totalTrips}
+        speedingEvents={m.speedingEvents}
+        safeDrivers={m.safeDrivers}
+        totalDrivers={m.totalDrivers}
+        topSpeed={m.topSpeed}
+        topSpeedPlate={m.topSpeedPlate}
+      />
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Leaderboard rows={leaderboard} />
+        <SpeedingChart bars={bars} zones={zones} />
+      </section>
+    </div>
+  )
+
+  const leaderboardTab = (
+    <Leaderboard rows={leaderboard} />
+  )
+
+  const mapTab = (
+    <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-400">
+      Map coming in Step 7…
+    </div>
+  )
+
+  const reportsTab = (
+    <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-400">
+      Reports coming in Step 8…
+    </div>
+  )
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -33,21 +69,12 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-            <main className="w-full px-4 sm:px-6 py-6 space-y-6">
-        <MetricCards
-          totalTrips={m.totalTrips}
-          speedingEvents={m.speedingEvents}
-          safeDrivers={m.safeDrivers}
-          totalDrivers={m.totalDrivers}
-          topSpeed={m.topSpeed}
-          topSpeedPlate={m.topSpeedPlate}
-        />
-
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <Leaderboard rows={leaderboard} />
-          <SpeedingChart bars={bars} zones={zones} />
-        </section>
-      </main>
+      <DashboardTabs
+        overview={overview}
+        leaderboard={leaderboardTab}
+        map={mapTab}
+        reports={reportsTab}
+      />
     </div>
   )
 }
